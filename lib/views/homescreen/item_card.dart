@@ -6,21 +6,27 @@ import 'package:strore_app/views/productdetailscreem/product_detail.dart';
 
 class ProductItem extends StatelessWidget {
   final ProductModel product;
+  final VoidCallback? onNavigateAway;
 
-  const ProductItem({super.key, required this.product});
+  const ProductItem({super.key, required this.product, this.onNavigateAway});
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         return GestureDetector(
-          onTap: () {
-            Navigator.push(
+          onTap: () async {
+            await Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (context) => ProductDetailScreen(product: product),
               ),
             );
+
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              onNavigateAway?.call();
+            });
           },
           child: Card(
             child: Column(

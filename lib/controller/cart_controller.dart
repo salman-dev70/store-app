@@ -57,7 +57,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
           return item;
         }).toList();
 
-    state = updatedCart; // State update karo
+    state = updatedCart;
   }
 
   // Clear cart

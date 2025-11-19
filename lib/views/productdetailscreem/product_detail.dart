@@ -1,10 +1,10 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:strore_app/controller/cart_controller.dart';
 import 'package:strore_app/controller/currency_controller.dart';
 import 'package:strore_app/models/product_model.dart';
+import 'package:strore_app/utils/string_resources.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   final ProductModel product;
@@ -114,7 +114,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Price Details",
+                        StringsResource.priceDetail,
                         style: TextStyle(
                           fontSize: MediaQuery.of(context).size.width * 0.045,
                           fontWeight: FontWeight.bold,
@@ -125,12 +125,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
                       _buildPriceRow(
                         context,
-                        "Base Price",
+                        StringsResource.basePrice,
                         "${currencyState.selectedCurrency} ${convertedPrice.toStringAsFixed(2)}",
                       ),
                       _buildPriceRow(
                         context,
-                        "Tax (20%)",
+                        StringsResource.tax,
                         "${currencyState.selectedCurrency} ${convertedTax.toStringAsFixed(2)}",
                       ),
 
@@ -138,7 +138,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
 
                       _buildPriceRow(
                         context,
-                        "Total Price",
+                        StringsResource.totalPrice,
                         "${currencyState.selectedCurrency} ${convertedTotal.toStringAsFixed(2)}",
                         isTotal: true,
                       ),
@@ -146,39 +146,49 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   ),
                 ),
 
-                SizedBox(height: 30),
+                SizedBox(height: 80),
+              ],
+            );
+          },
+        ),
+      ),
+      // Bottom Bar with Add to Cart Button
+      bottomNavigationBar: Container(
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.transparent),
+        child: Consumer(
+          builder: (context, ref, child) {
+            final currencyState = ref.watch(currencyProvider);
+            final totalPrice = widget.product.price! * 1.20;
+            final convertedTotal = currencyState.convertPrice(totalPrice);
 
-                // Add to Cart Button
-                Container(
-                  width: double.infinity,
-                  height: MediaQuery.of(context).size.height * 0.07,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      ref
-                          .read(cartProvider.notifier)
-                          .addToCart(widget.product, totalPrice);
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text("Added to cart!")));
-                      Navigator.pop(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      "Add to Cart - ${currencyState.selectedCurrency} ${convertedTotal.toStringAsFixed(2)}",
-                      style: TextStyle(
-                        fontSize: MediaQuery.of(context).size.width * 0.045,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
+            return SizedBox(
+              height: 60,
+              child: ElevatedButton(
+                onPressed: () {
+                  ref
+                      .read(cartProvider.notifier)
+                      .addToCart(widget.product, totalPrice);
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text("Added to cart!")));
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-              ],
+                child: Text(
+                  "Add to Cart - ${currencyState.selectedCurrency} ${convertedTotal.toStringAsFixed(2)}",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
             );
           },
         ),

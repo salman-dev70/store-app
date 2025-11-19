@@ -24,6 +24,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(productProvider.notifier).getProducts();
       ref.read(currencyProvider.notifier).loadExchangeRates();
@@ -34,6 +35,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
+
     _searchController.dispose();
     _searchFocusNode.dispose();
   }
@@ -90,11 +92,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   IconButton(
                     icon: Icon(Icons.shopping_cart),
-                    onPressed: () {
-                      Navigator.push(
+                    onPressed: () async {
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) => CartScreen()),
                       );
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        FocusManager.instance.primaryFocus?.unfocus();
+
+                        // Clear search controller text
+                        _searchController.clear();
+                      });
                     },
                   ),
                   if (totalItems > 0)
@@ -177,7 +185,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         itemCount: products.length,
                         itemBuilder: (context, index) {
                           final product = products[index];
-                          return ProductItem(product: product);
+                          return ProductItem(
+                            product: product,
+                            onNavigateAway: () {
+                              _searchController.clear();
+                            },
+                          );
                         },
                       ),
                       ErrorState(:final message) => Center(
